@@ -1,0 +1,8 @@
+test_baseline_against_finite_difference (test_mechanism.MechanismChecks) ... ok
+test_independent_paths_before_batch_average (test_mechanism.MechanismChecks) ... ok
+test_two_candidate_vector_gradients (test_mechanism.MechanismChecks) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK

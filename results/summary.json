@@ -1,0 +1,122 @@
+[
+  {
+    "dataset": "bank",
+    "epsilon_per_call": null,
+    "auc_mean": 0.766538979136369,
+    "auc_sd": 0.010517749993752505,
+    "ap_mean": 0.4632618606740853,
+    "ap_sd": 0.02442046508554078,
+    "accuracy_mean": 0.8126666666666665,
+    "accuracy_sd": 0.0036855573979159904
+  },
+  {
+    "dataset": "bank",
+    "epsilon_per_call": 0.1,
+    "auc_mean": 0.6452410434789869,
+    "auc_sd": 0.09599322416747633,
+    "ap_mean": 0.31638678567092066,
+    "ap_sd": 0.0725098498429926,
+    "accuracy_mean": 0.719,
+    "accuracy_sd": 0.08715933684924408
+  },
+  {
+    "dataset": "bank",
+    "epsilon_per_call": 1.0,
+    "auc_mean": 0.7645654840828909,
+    "auc_sd": 0.01016761381001267,
+    "ap_mean": 0.45345801269632907,
+    "ap_sd": 0.0217847634292975,
+    "accuracy_mean": 0.8093333333333333,
+    "accuracy_sd": 0.005299371031861524
+  },
+  {
+    "dataset": "bank",
+    "epsilon_per_call": 10.0,
+    "auc_mean": 0.7668703301038354,
+    "auc_sd": 0.01039589764825901,
+    "ap_mean": 0.4641989498736551,
+    "ap_sd": 0.02381464253137825,
+    "accuracy_mean": 0.8126666666666665,
+    "accuracy_sd": 0.0036855573979159904
+  },
+  {
+    "dataset": "credit",
+    "epsilon_per_call": null,
+    "auc_mean": 0.673864147548358,
+    "auc_sd": 0.0486079807799913,
+    "ap_mean": 0.42728275802387844,
+    "ap_sd": 0.03290477078388817,
+    "accuracy_mean": 0.715,
+    "accuracy_sd": 0.0050000000000000044
+  },
+  {
+    "dataset": "credit",
+    "epsilon_per_call": 0.1,
+    "auc_mean": 0.5224307855886803,
+    "auc_sd": 0.09435105892654223,
+    "ap_mean": 0.3326521404270332,
+    "ap_sd": 0.08953878816544572,
+    "accuracy_mean": 0.6466666666666666,
+    "accuracy_sd": 0.08082903768654756
+  },
+  {
+    "dataset": "credit",
+    "epsilon_per_call": 1.0,
+    "auc_mean": 0.678485257432626,
+    "auc_sd": 0.04484482989939371,
+    "ap_mean": 0.43364494125957576,
+    "ap_sd": 0.046828749478711865,
+    "accuracy_mean": 0.7199999999999999,
+    "accuracy_sd": 0.008660254037844393
+  },
+  {
+    "dataset": "credit",
+    "epsilon_per_call": 10.0,
+    "auc_mean": 0.6738641475483581,
+    "auc_sd": 0.04777642564703141,
+    "ap_mean": 0.42992489746009044,
+    "ap_sd": 0.03314088628300325,
+    "accuracy_mean": 0.7166666666666667,
+    "accuracy_sd": 0.00763762615825974
+  },
+  {
+    "dataset": "bank_marketing",
+    "epsilon_per_call": null,
+    "auc_mean": 0.7615559469744396,
+    "auc_sd": 0.006108040425135829,
+    "ap_mean": 0.3755599214196565,
+    "ap_sd": 0.007176453131927317,
+    "accuracy_mean": 0.8906705002027352,
+    "accuracy_sd": 0.00044691494905755886
+  },
+  {
+    "dataset": "bank_marketing",
+    "epsilon_per_call": 0.1,
+    "auc_mean": 0.5822192280890791,
+    "auc_sd": 0.1076764389379711,
+    "ap_mean": 0.16354546673899958,
+    "ap_sd": 0.0513844434173791,
+    "accuracy_mean": 0.8423089682627447,
+    "accuracy_sd": 0.06858236131568801
+  },
+  {
+    "dataset": "bank_marketing",
+    "epsilon_per_call": 1.0,
+    "auc_mean": 0.7528726051677411,
+    "auc_sd": 0.002957203471484224,
+    "ap_mean": 0.36476744370516173,
+    "ap_sd": 0.009082801713748038,
+    "accuracy_mean": 0.8899332817280401,
+    "accuracy_sd": 0.00023019639494260336
+  },
+  {
+    "dataset": "bank_marketing",
+    "epsilon_per_call": 10.0,
+    "auc_mean": 0.7617841824404051,
+    "auc_sd": 0.00614763808396385,
+    "ap_mean": 0.3758055997296504,
+    "ap_sd": 0.00659361288970763,
+    "accuracy_mean": 0.8905230565077961,
+    "accuracy_sd": 0.000506753919601461
+  }
+]

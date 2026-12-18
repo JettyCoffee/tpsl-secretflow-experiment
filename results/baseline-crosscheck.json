@@ -1,0 +1,65 @@
+[
+  {
+    "dataset": "bank",
+    "seed": 17,
+    "secretflow_auc": 0.7784389142750693,
+    "numpy_auc": 0.7784389142750693,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "bank",
+    "seed": 37,
+    "secretflow_auc": 0.7626906116008323,
+    "numpy_auc": 0.7626906116008323,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "bank",
+    "seed": 73,
+    "secretflow_auc": 0.7584874115332053,
+    "numpy_auc": 0.7584874115332053,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "credit",
+    "seed": 17,
+    "secretflow_auc": 0.6180836707152497,
+    "numpy_auc": 0.6180836707152497,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "credit",
+    "seed": 37,
+    "secretflow_auc": 0.7071524966261807,
+    "numpy_auc": 0.7071524966261807,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "credit",
+    "seed": 73,
+    "secretflow_auc": 0.6963562753036437,
+    "numpy_auc": 0.6963562753036437,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "bank_marketing",
+    "seed": 17,
+    "secretflow_auc": 0.7678915263818857,
+    "numpy_auc": 0.7678915263818857,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "bank_marketing",
+    "seed": 37,
+    "secretflow_auc": 0.7610720877865926,
+    "numpy_auc": 0.7610720877865926,
+    "absolute_difference": 0.0
+  },
+  {
+    "dataset": "bank_marketing",
+    "seed": 73,
+    "secretflow_auc": 0.7557042267548403,
+    "numpy_auc": 0.7557042267548403,
+    "absolute_difference": 0.0
+  }
+]
