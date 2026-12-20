@@ -24,7 +24,8 @@ def validate(document):
 
     grouped = defaultdict(list)
     for row in document["runs"]:
-        if not all(0 <= row[score] <= 1 for score in SCORES) or not math.isfinite(row["test_bce"]):
+        if (not all(0 <= row[score] <= 1 for score in (*SCORES, "expected_sda_auc"))
+                or not math.isfinite(row["test_bce"]) or row["test_bce"] < 0):
             raise ValueError(f"Invalid metrics: {row}")
         rows = document["datasets"][row["dataset"]]["train_rows"]
         if row["attack_rows"] != rows or row["attack_batches"] != math.ceil(rows / config["batch_size"]):
@@ -37,26 +38,28 @@ def validate(document):
     return grouped
 
 
+def summary_rows(grouped):
+    for (dataset, method, epsilon, sigma), runs in grouped.items():
+        row = {"dataset": dataset, "method": method, "epsilon": epsilon, "sigma": sigma,
+               "runs": len(runs), "expected_sda_auc": round(runs[0]["expected_sda_auc"], 6)}
+        for score in SCORES:
+            values = [run[score] for run in runs]
+            row[f"{score}_mean"] = round(mean(values), 6)
+            row[f"{score}_sd"] = round(stdev(values), 6) if len(values) > 1 else None
+        yield row
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("results_dir", type=Path)
     args = parser.parse_args()
     path = args.results_dir
     grouped = validate(json.loads((path / "runs.json").read_text(encoding="utf-8")))
-    fields = ["dataset", "method", "epsilon", "sigma", "runs", "expected_sda_auc"]
-    for score in SCORES:
-        fields.extend([f"{score}_mean", f"{score}_sd"])
+    rows = list(summary_rows(grouped))
     with (path / "summary.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
-        for (dataset, method, epsilon, sigma), runs in grouped.items():
-            row = {"dataset": dataset, "method": method, "epsilon": epsilon, "sigma": sigma,
-                   "runs": len(runs), "expected_sda_auc": round(runs[0]["expected_sda_auc"], 6)}
-            for score in SCORES:
-                values = [run[score] for run in runs]
-                row[f"{score}_mean"] = round(mean(values), 6)
-                row[f"{score}_sd"] = round(stdev(values), 6) if len(values) > 1 else None
-            writer.writerow(row)
+        writer.writerows(rows)
     print(f"Verified {sum(map(len, grouped.values()))} runs across {len(grouped)} conditions")
 
 

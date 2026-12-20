@@ -1,10 +1,16 @@
 # 拆分学习中的差分隐私标签保护
 
-本项目在 SecretFlow 中复现论文 *Differentially Private Label Protection in Split Learning* 的二分类 TPSL，将论文 §3.2 的 GradPerturb 和 §4.2 的单次耦合扰动用于课程指定的三套表格数据。运行入口为 `run_experiment.py`，逐次实验和汇总结果保存在 `results/`。[论文 arXiv:2203.02073v1](https://arxiv.org/abs/2203.02073v1)
+本项目在 SecretFlow 中复现论文 [Differentially Private Label Protection in Split Learning](https://arxiv.org/abs/2203.02073v1) 的二分类 TPSL，将 §3.2 的 GradPerturb 和 §4.2 的单次耦合扰动用于三份表格数据。通过隐语内置的 NormAttack 评估标签泄漏，并用独立留出集评估模型的预测能力。
+
+## 课程汇报
+
+- [演示文稿](submission/TPSL-presentation.pptx) 共 14 页，含逐页讲稿。第 3–5 页以信用卡违约预测为例讲解隐私预算、梯度扰动和 TPSL 的两路更新。第 6–9 页介绍 SecretFlow 实现、实验配置和评价指标，第 10–13 页展示攻击与防御结果。
+- [实验报告](submission/TPSL-report.pdf) 和 [Markdown 源文件](submission/TPSL-report.md) 收录完整对照表、补充实验及复现方法。
+- 在仓库根目录运行 `python3 analyze_results.py` 可只读核对数据指纹、逐次记录、主实验汇总表、补充实验与配对统计。该命令只需要 Python 标准库。
 
 ## 实测结果
 
-三套数据的 90 次 SecretFlow 训练和 7 项单元测试均通过。下表是三个随机种子的均值。SDA 是白盒标签推断，AUC 越接近 0.5，分数越难区分正负类。测试 AUC 衡量留出数据上的预测效用，越高越好。
+主实验包含 90 次 SecretFlow 训练。Laplace ε=1 时，9 组同数据、同种子的配对中，Norm AUC 全部比无防御更接近 0.5。下表为三个随机种子的均值。SDA 是白盒标签推断，攻击 AUC 越接近 0.5，该打分越难区分正负类。测试 AUC 衡量留出数据上的预测排序，越高越好。
 
 | 数据 | 无防御测试 AUC | Laplace ε=1 测试 AUC | 无防御 SDA AUC | Laplace ε=1 SDA AUC | Laplace ε=0.1 SDA AUC |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -16,17 +22,35 @@
 
 校验程序核对了全部运行配置，以及每组的攻击批次、样本数和指标范围。全部无防御组的 SDA AUC 均为 1，90 次运行中实测 SDA AUC 与相应噪声模型的理论预测最大相差 0.0369。逐次配置与指标见 [runs.json](results/runs.json)，各方法的均值和标准差见 [summary.csv](results/summary.csv)。
 
+## 补充实验与配对分析
+
+对 `bank_marketing` 更换 5 个划分种子，并保留主实验划分作参照。Laplace ε=0.1 相对无防御的测试 AUC 在 4 种划分中上升、2 种下降，平均差值随划分从 −0.0907 到 +0.0564 变化。二元交叉熵（BCE，越小越好）在 6 种划分中均上升。单一划分上的排序提升不能说明概率预测一起改善。六种划分共享样本，不能视为独立数据集。
+
+[原始记录](results/robustness/) 按划分种子归档。补充实验的 54 条记录中，2026 对应原配置复跑，用于跨环境检查。2027 至 2031 对应 45 次新划分训练，均未合并到主实验。原配置的测试 AUC、AP、BCE 和三种攻击 AUC 与主实验逐项绝对差均小于 0.000001。
+
+[配对比较表](results/comparisons.csv) 按 `series` 区分主实验（main）与补充实验（robustness）。对于每种防御，先在相同数据、划分和训练种子下减去无防御值，再计算三个差值的均值（`_delta`）和样本标准差（`_delta_sd`）。`norm_closer_to_chance` 是 Norm AUC 更接近 0.5 的配对数。用 `python3 analyze_results.py --write` 可重建该表。用 `python3 -m unittest -v test_analysis` 可单独运行 5 项分析测试。
+
 ## 在本机重跑
 
-在仓库根目录运行 `python3 validate_results.py results` 可检查已有结果，无需安装第三方依赖。重跑训练需使用可运行 SecretFlow 1.12.0b0 的 Python 3.10 环境。已验证环境为 Apple Silicon macOS、Python 3.10.22、Ray 2.42.0 和 PyTorch 2.5.1。`data/` 已包含输入数据。Ray 单机模拟会启动本地进程并绑定端口。
+运行 `python3 validate_results.py results` 会校验主实验并重写该目录的 `summary.csv`。重跑训练需使用可运行 SecretFlow 1.12.0b0 的 Python 3.10 环境。主实验环境为 Apple Silicon macOS、Python 3.10.22、Ray 2.42.0 和 PyTorch 2.5.1。`data/` 已包含输入数据。Ray 单机模拟会启动本地进程并绑定端口。
 
 ```bash
-python -m unittest -v test_tpsl
+python -m unittest -v test_tpsl test_analysis
 python run_experiment.py --out reruns/full
 python validate_results.py reruns/full
 ```
 
-完整运行应通过 90 组校验，`reruns/full/summary.csv` 会汇总 30 种数据集与方法参数的组合。每种组合重复三个随机种子。只验证流程时，可使用 `python run_experiment.py --datasets bank_marketing --methods plain laplace --epsilons 1 --seeds 42 --out reruns/smoke`。每次运行使用新的输出目录。
+完整运行应通过 90 次校验，`reruns/full/summary.csv` 会汇总 30 种数据集与方法参数的组合。每种组合重复三个随机种子。只验证流程时，可使用 `python run_experiment.py --datasets bank_marketing --methods plain laplace --epsilons 1 --seeds 42 --out reruns/smoke`。每次运行使用新的输出目录。
+
+补充实验使用 `secretflow/secretflow-anolis8:1.12.0b0` 的 Linux ARM64 镜像，Python 3.10.13、Ray 2.42.0、PyTorch 2.5.1，容器共享内存 3 GiB。下面的命令在已配置好的隐语环境中运行，输出到独立目录。每个目录的 `runs.json` 对应 `results/robustness/<划分种子>.json`。耗时和环境字段会随机器变化。
+
+```bash
+for split in 2026 2027 2028 2029 2030 2031; do
+    python run_experiment.py --datasets bank_marketing --methods plain laplace \
+        --epsilons 0.1 1 --seeds 42 43 44 --split-seed "$split" \
+        --out "reruns/robustness/$split" || break
+done
+```
 
 macOS arm64 可以按 `requirements-macos-arm64.txt` 重建环境。该文件记录实测环境的版本，使用 `--no-deps` 避免旧版 SecretFlow 重新解析依赖。只在重建数据时额外安装 `xlrd==2.0.2`，然后执行 `prepare_data.py`。脚本从 UCI 下载并校验原始 ZIP，也支持使用 `--bank-archive` 和 `--credit-archive` 指向本地副本。
 
@@ -38,7 +62,7 @@ source .venv/bin/activate
 
 ## 数据与训练设置
 
-题目截图未附 `bank` 和 `credit` 的文件链接，下表记录本实验采用的具体版本。`bank_marketing` 的原始 CSV 已通过 SHA-256 与实验 4 使用的隐语数据核对。
+题目未附 `bank` 和 `credit` 的文件链接，下表记录本实验采用的具体版本。题目中的 `bankmarketing` 对应代码里的 `bank_marketing`。实验四日志中的原始 `bank.csv` 与隐语数据的 SHA-256 相同，`prepare_data.py` 将其转换为 `bank_marketing.csv.gz`。仓库中的 `bank.csv.gz` 则来自扩展版。
 
 | 实验名 | 采用的数据 | 总行数 | 标签 |
 | --- | --- | ---: | --- |
@@ -71,3 +95,4 @@ Bob 对实际收到的训练梯度调用隐语 `NormAttack` 的评分回调。Sp
 | `evaluation.py` | 调用隐语 Norm Attack，并计算 Spectral、SDA 和测试效用 |
 | `run_experiment.py` | 启动隐语、训练双方模型、保存每次运行的指标和配置 |
 | `test_tpsl.py`、`validate_results.py` | 校验梯度公式、采样、数据分区、评测行对齐和运行完整性 |
+| `analyze_results.py`、`test_analysis.py` | 检查跨环境复现和归档一致性，生成并测试同种子配对分析 |
