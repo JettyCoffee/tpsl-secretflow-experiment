@@ -2,6 +2,18 @@
 
 本项目在 SecretFlow 中复现论文 [Differentially Private Label Protection in Split Learning](https://arxiv.org/abs/2203.02073v1) 的二分类 TPSL，将 §3.2 的 GradPerturb 和 §4.2 的单次耦合扰动用于三份表格数据。通过隐语内置的 NormAttack 评估标签泄漏，并用独立留出集评估模型的预测能力。
 
+## 交付内容
+
+| 内容 | 位置 |
+| --- | --- |
+| 实验报告 | [`submission/TPSL-report.pdf`](submission/TPSL-report.pdf)，另附可编辑的 [`TPSL-report.md`](submission/TPSL-report.md) |
+| 汇报 PPT | [`submission/TPSL-presentation.pptx`](submission/TPSL-presentation.pptx)，共 14 页并附逐页讲稿 |
+| 实验代码 | 根目录的数据处理、扰动机制、双端模型、攻击评测与训练脚本 |
+| 主实验结果 | [`results/runs.json`](results/runs.json)、[`runs.csv`](results/runs.csv) 和 [`summary.csv`](results/summary.csv) |
+| 补充实验 | [`results/robustness/`](results/robustness/) 和 [`comparisons.csv`](results/comparisons.csv) |
+
+报告和 PPT 的数值都能追溯到 `results/` 中的逐次记录，没有手工补写实验结果。目录内另有[数据说明](data/README.md)、[结果字段说明](results/README.md)和[提交说明](submission/README.md)。
+
 ## 课程汇报
 
 - [演示文稿](submission/TPSL-presentation.pptx) 共 14 页，含逐页讲稿。第 3–5 页以信用卡违约预测为例讲解隐私预算、梯度扰动和 TPSL 的两路更新。第 6–9 页介绍 SecretFlow 实现、实验配置和评价指标，第 10–13 页展示攻击与防御结果。
@@ -32,7 +44,7 @@
 
 ## 在本机重跑
 
-运行 `python3 validate_results.py results` 会校验主实验并重写该目录的 `summary.csv`。重跑训练需使用可运行 SecretFlow 1.12.0b0 的 Python 3.10 环境。主实验环境为 Apple Silicon macOS、Python 3.10.22、Ray 2.42.0 和 PyTorch 2.5.1。`data/` 已包含输入数据。Ray 单机模拟会启动本地进程并绑定端口。
+运行 `python3 validate_results.py results` 会只读校验主实验、数据指纹及 CSV/JSON 一致性；只有显式添加 `--rewrite-summary` 才会重建 `summary.csv`。重跑训练需使用可运行 SecretFlow 1.12.0b0 的 Python 3.10 环境。主实验环境为 Apple Silicon macOS、Python 3.10.22、Ray 2.42.0 和 PyTorch 2.5.1。`data/` 已包含输入数据。Ray 单机模拟会启动本地进程并绑定端口。
 
 ```bash
 python -m unittest -v test_tpsl test_analysis
